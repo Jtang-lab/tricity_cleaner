@@ -1,50 +1,203 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Sparkle Clean | Book a Service</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sparkle Clean | Premium Home Services</title>
     <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; padding: 50px; background: #f4f7f6; }
-        .card { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 300px; }
-        input { width: 100%; margin: 10px 0; padding: 8px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background: #28a745; color: white; border: none; cursor: pointer; }
+        :root {
+            --primary-color: #007bff;
+            --accent-color: #28a745;
+            --white: #ffffff;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* 背景图片：使用了高质量的清洁主题图 */
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                        url('https://images.unsplash.com/photo-1581578731522-9b7d718607db?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        header {
+            text-align: center;
+            color: var(--white);
+            padding: 40px 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        header h1 { font-size: 3rem; margin: 0; }
+        header p { font-size: 1.2rem; opacity: 0.9; }
+
+        .card { 
+            background: rgba(255, 255, 255, 0.95); 
+            padding: 2.5rem; 
+            border-radius: 15px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2); 
+            width: 90%;
+            max-width: 450px; 
+            margin-bottom: 50px;
+            backdrop-filter: blur(5px);
+        }
+
+        .form-group { margin-bottom: 15px; }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input, textarea { 
+            width: 100%; 
+            padding: 12px; 
+            box-sizing: border-box; 
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: #fff;
+        }
+
+        /* 错误状态样式 */
+        .error-input { border-color: #ff4d4d !important; }
+        .error-text { color: #ff4d4d; font-size: 0.8rem; margin-top: 4px; display: none; }
+
+        button { 
+            width: 100%; 
+            padding: 15px; 
+            background: var(--primary-color); 
+            color: white; 
+            border: none; 
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer; 
+            box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover { background: #0056b3; transform: translateY(-2px); }
+        button:disabled { background: #ccc; transform: none; box-shadow: none; }
+
+        .success-box { text-align: center; color: var(--accent-color); }
     </style>
 </head>
 <body>
 
+    <header>
+        <h1>Tri-city Cleaners</h1>
+        <p>Expert Cleaning Services for Your Happy Home</p>
+    </header>
 
+    <div class="card" id="form-container">
+        <div class="form-group">
+            <label>Name *</label>
+            <input type="text" id="name" placeholder="Enter your name">
+            <div id="name-err" class="error-text">Please enter your name.</div>
+        </div>
 
+        <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="email" placeholder="example@mail.com">
+            <div id="email-err" class="error-text">Please enter a valid email address.</div>
+        </div>
 
-    
-    <div class="card">
-        <h2>Book Cleaning</h2>
-        <input type="text" id="name" placeholder="Full Name">
-        <input type="email" id="email" placeholder="Email Address">
-        <input type="tel" id="phone" placeholder="Phone Number">
-        <textarea id="address" placeholder="Service Address (Street, City, Postal Code)" style="width: 100%; margin: 10px 0; padding: 8px; box-sizing: border-box;"></textarea>
-        <button onclick="submitForm()">Get Free Quote</button>
-        <p id="msg"></p>
+        <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" id="phone" placeholder="Numbers only, e.g. 5061234567">
+            <div id="phone-err" class="error-text">Please enter a 10-digit phone number.</div>
+        </div>
+
+        <div class="form-group">
+            <label>Address *</label>
+            <textarea id="address" placeholder="Street, City, Postal Code"></textarea>
+            <div id="address-err" class="error-text">Please enter your service address.</div>
+        </div>
+
+        <button id="submit" onclick="validateAndSubmit()">Get Free Quote</button>
     </div>
 
     <script>
-        async function submitForm() {
+        function validateAndSubmit() {
+            // 重置错误状态
+            const fields = ['name', 'email', 'phone', 'address'];
+            fields.forEach(f => {
+                document.getElementById(f).classList.remove('error-input');
+                document.getElementById(f + '-err').style.display = 'none';
+            });
+
             const data = {
-                name: document.getElementById('name').value,
-                email: document.getElementById('email').value,
-                phone: document.getElementById('phone').value,
-                address: document.getElementById('address').value
+                name: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                address: document.getElementById('address').value.trim()
             };
+
+            // 验证逻辑
+            let isValid = true;
+
+            if (!data.name) { showErr('name'); isValid = false; }
             
-            // REPLACE THIS URL with your API Gateway URL later
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(data.email)) { showErr('email'); isValid = false; }
+            
+            const phoneRegex = /^\d{10,15}$/;
+            if (!phoneRegex.test(data.phone.replace(/\D/g,''))) { showErr('phone'); isValid = false; }
+            
+            if (!data.address) { showErr('address'); isValid = false; }
+
+            if (isValid) {
+                performSubmit(data);
+            }
+        }
+
+        function showErr(id) {
+            document.getElementById(id).classList.add('error-input');
+            document.getElementById(id + '-err').style.display = 'block';
+        }
+
+        async function performSubmit(data) {
+            const btn = document.getElementById('submit');
             const API_URL = 'https://pi9c23nkt0.execute-api.us-east-1.amazonaws.com/prod/contact';
+
+            btn.disabled = true;
+            btn.innerText = "Processing...";
 
             try {
                 const response = await fetch(API_URL, {
                     method: 'POST',
                     body: JSON.stringify(data)
                 });
-                if (response.ok) document.getElementById('msg').innerText = "Success! We'll call you.";
+
+                if (response.ok) {
+                    document.getElementById('form-container').innerHTML = `
+                        <div class="success-box">
+                            <h2>✔ Request Sent!</h2>
+                            <p>We've saved your details and will call you at <b>${data.phone}</b> shortly.</p>
+                            <button onclick="window.location.reload()" style="background:#666;">Send Another Request</button>
+                        </div>
+                    `;
+                } else { throw new Error(); }
             } catch (err) {
-                document.getElementById('msg').innerText = "Error sending request.";
+                btn.disabled = false;
+                btn.innerText = "Get Free Quote";
+                alert("Submission failed. Please check your internet and try again.");
             }
         }
     </script>
