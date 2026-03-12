@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Sparkle Clean | Book a Service</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding: 50px; background: #f4f7f6; }
+        .card { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 300px; }
+        input { width: 100%; margin: 10px 0; padding: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #28a745; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+
+
+
+    
+    <div class="card">
+        <h2>Book Cleaning</h2>
+        <input type="text" id="name" placeholder="Full Name">
+        <input type="email" id="email" placeholder="Email Address">
+        <input type="tel" id="phone" placeholder="Phone Number">
+        <textarea id="address" placeholder="Service Address (Street, City, Postal Code)" style="width: 100%; margin: 10px 0; padding: 8px; box-sizing: border-box;"></textarea>
+        <button onclick="submitForm()">Get Free Quote</button>
+        <p id="msg"></p>
+    </div>
+
+    <script>
+        async function submitForm() {
+            const data = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value
+            };
+            
+            // REPLACE THIS URL with your API Gateway URL later
+            const API_URL = 'https://pi9c23nkt0.execute-api.us-east-1.amazonaws.com/prod/contact';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+                if (response.ok) document.getElementById('msg').innerText = "Success! We'll call you.";
+            } catch (err) {
+                document.getElementById('msg').innerText = "Error sending request.";
+            }
+        }
+    </script>
+</body>
+</html>
